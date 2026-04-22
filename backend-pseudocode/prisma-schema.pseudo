@@ -1,0 +1,182 @@
+// ===================================================================
+// SCCS — Prisma Schema (PSEUDOCODE)
+// Database: PostgreSQL
+// ORM: Prisma
+// Matches the provided ER diagram exactly
+// ===================================================================
+
+/*
+  datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+  }
+
+  generator client {
+    provider = "prisma-client-js"
+  }
+
+  // ===================== USER =====================
+  model User {
+    id            Int         @id @default(autoincrement())
+    name          String      @db.VarChar(100)
+    email         String      @unique @db.VarChar(255)
+    password_hash String      @db.VarChar(255)
+    role          Role        @default(USER)
+    created_at    DateTime    @default(now())
+
+    // Relations
+    components    Component[]
+    usage_logs    UsageLog[]
+
+    @@map("users")
+  }
+
+  enum Role {
+    USER
+    ADMIN
+  }
+
+  // ===================== COMPONENT =====================
+  model Component {
+    id            Int              @id @default(autoincrement())
+    name          String           @db.VarChar(200)
+    description   String           @db.Text
+    version       String           @db.VarChar(20)
+    language      String           @db.VarChar(50)
+    code          String           @db.Text
+    status        ComponentStatus  @default(PENDING)
+    views         Int              @default(0)
+    downloads     Int              @default(0)
+    stars         Int              @default(0)
+    created_at    DateTime         @default(now())
+    updated_at    DateTime         @updatedAt
+
+    // Foreign Keys
+    user_id       Int
+    category_id   Int
+
+    // Relations
+    user          User             @relation(fields: [user_id], references: [id], onDelete: Cascade)
+    category      Category         @relation(fields: [category_id], references: [id])
+    tags          ComponentTag[]
+    usage_logs    UsageLog[]
+    versions      VersionHistory[]
+
+    @@index([language])
+    @@index([category_id])
+    @@index([user_id])
+    @@index([status])
+    @@map("components")
+  }
+
+  enum ComponentStatus {
+    PENDING
+    APPROVED
+    REJECTED
+  }
+
+  // ===================== CATEGORY =====================
+  model Category {
+    id          Int         @id @default(autoincrement())
+    name        String      @unique @db.VarChar(100)
+    description String?     @db.VarChar(500)
+
+    // Relations
+    components  Component[]
+
+    @@map("categories")
+  }
+
+  // ===================== TAG =====================
+  model Tag {
+    id    Int            @id @default(autoincrement())
+    name  String         @unique @db.VarChar(50)
+
+    // Relations
+    components ComponentTag[]
+
+    @@map("tags")
+  }
+
+  // ===================== COMPONENT_TAG (Junction) =====================
+  model ComponentTag {
+    component_id Int
+    tag_id       Int
+
+    component    Component @relation(fields: [component_id], references: [id], onDelete: Cascade)
+    tag          Tag       @relation(fields: [tag_id], references: [id], onDelete: Cascade)
+
+    @@id([component_id, tag_id])
+    @@map("component_tags")
+  }
+
+  // ===================== USAGE_LOG =====================
+  model UsageLog {
+    id            Int      @id @default(autoincrement())
+    action        String   @db.VarChar(20)   // 'view', 'download', 'star', 'copy'
+    timestamp     DateTime @default(now())
+
+    // Foreign Keys
+    component_id  Int
+    user_id       Int?     // Nullable for anonymous actions
+
+    // Relations
+    component     Component @relation(fields: [component_id], references: [id], onDelete: Cascade)
+    user          User?     @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+    @@index([component_id])
+    @@index([user_id])
+    @@index([action])
+    @@index([timestamp])
+    @@map("usage_logs")
+  }
+
+  // ===================== VERSION HISTORY (Extension) =====================
+  model VersionHistory {
+    id            Int      @id @default(autoincrement())
+    version       String   @db.VarChar(20)
+    changes       String   @db.Text
+    created_at    DateTime @default(now())
+
+    // Foreign Keys
+    component_id  Int
+    component     Component @relation(fields: [component_id], references: [id], onDelete: Cascade)
+
+    @@index([component_id])
+    @@map("version_history")
+  }
+*/
+
+// ===================================================================
+// SEED DATA — prisma/seed.js (PSEUDOCODE)
+// ===================================================================
+/*
+  FUNCTION seed():
+    // 1. Create categories
+    categories = AWAIT prisma.category.createMany({
+      data: [
+        { name: 'Authentication', description: 'Login, signup, OAuth, JWT components' },
+        { name: 'UI Components',  description: 'Navbars, modals, cards, buttons' },
+        { name: 'Database',       description: 'Pooling, ORM configs, migrations' },
+        { name: 'API',            description: 'REST endpoints, middleware, handlers' },
+        { name: 'Utilities',      description: 'Helpers, formatters, validators' },
+        { name: 'DevOps',         description: 'Docker, CI/CD, deployment configs' },
+      ]
+    })
+
+    // 2. Create tags
+    tags = AWAIT prisma.tag.createMany({
+      data: ['react','node','express','jwt','tailwind','postgres','mongodb',
+             'docker','typescript','python','middleware','hooks','rest-api',
+             'auth','css','responsive','animation','form']
+        .map(name => ({ name }))
+    })
+
+    // 3. Create admin user
+    adminHash = AWAIT bcrypt.hash('admin123', 12)
+    AWAIT prisma.user.create({
+      data: { name: 'Admin', email: 'admin@sccs.dev', password_hash: adminHash, role: 'ADMIN' }
+    })
+
+    LOG('✅ Database seeded successfully')
+*/
